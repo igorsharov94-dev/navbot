@@ -301,7 +301,8 @@
     GPS_MAX_ACC: 80,        // м — хуже этой точности не верим
     GPS_MAX_SPEED: 160,     // км/ч — быстрее «едет» только подмена
     GPS_BACK_MAXD: 80,      // м — в режиме датчиков принимаем GPS только рядом с маршрутом
-    GPS_GOOD_NEEDED: 3,     // сколько хороших точек подряд нужно, чтобы снова поверить GPS
+    GPS_GOOD_NEEDED: 3,
+    GPS_TRUST_FAR: 10,      // стільки точних точок підряд, що рухаються разом з машиною, — і віримо GPS навіть далеко від маршруту     // сколько хороших точек подряд нужно, чтобы снова поверить GPS
     GPS_WEAK_ACC: 30,       // м — гірша точність = «слабкий GPS»: точкам довіряємо частково
     OFFROUTE_D: 60,         // м — съезд с маршрута в режиме GPS
     TURN_START: 0.12,       // рад/с — начало поворота
@@ -313,7 +314,7 @@
     AUTO_FACTOR: 0.8,       // у режимі «Авто» беремо 80% середньої швидкості
     CURVE_EVERY_MS: 2000,   // як часто звіряти вигини дороги з гіроскопом
     SHADOW_RESET_MS: 120000,// «тіньовий» розрахунок без GPS перезапускається кожні 2 хв
-    APP_VER: '2026-11-10',
+    APP_VER: '2026-11-26',
     STOP_STD: 0.18          // м/с² — вибрация, ниже которой считаем, что стоим
   };
 
@@ -447,7 +448,7 @@
     grav: [0, 0, 0], gN: 0, scale: 1, magSum: 0, samples: 0, unitChecked: false,
     buf: [], std: 0, moving: false, candT: null, movingSince: 0,
     bias: 0, yawRate: 0, lastGyroT: 0, idleStd: null, moveStd: null,
-    yawDeg: 0, stdS: null,   // накопичений поворот (°, проти год. стрілки +) і згладжена вібрація (~2 с)
+    yawDeg: 0, stdS: null, gyrMax: 0,   // накопичений поворот (°, проти год. стрілки +) і згладжена вібрація (~2 с)
     invert: store.get('nav_invert') === '1',
 
     onAcc(x, y, z) {
@@ -570,6 +571,7 @@
       if (!this.moving && Math.abs(w - this.bias) < 0.05) this.bias += 0.01 * (w - this.bias);
       w -= this.bias;
       this.yawRate = w;
+      const raw = Math.hypot(x, y, z); if (raw > this.gyrMax) this.gyrMax = raw;   // для журналу: чи взагалі крутиться телефон
       this.yawDeg += w * dt * 180 / Math.PI;
       Turn.feed(w, dt, t);
     }
@@ -706,7 +708,7 @@
   };
 
   // ---------- Геопозиция и фильтр подмены ----------
-  const G = { prev: null, lastGood: null, goodStreak: 0, badStreak: 0, staticSince: 0, lastReason: '', denied: false };
+  const G = { far: [], prev: null, lastGood: null, goodStreak: 0, badStreak: 0, staticSince: 0, lastReason: '', denied: false };
   const freshGood = () => !!(G.lastGood && Date.now() - G.lastGood.t < 20000);
 
   const Loc = {
@@ -773,6 +775,21 @@
     }
     G.prev = f;
 
+    // Машина справді поїхала іншою дорогою: точний GPS довго «далеко від маршруту», а датчики не можуть цього знати.
+    // Підміна зазвичай стоїть на місці або стрибає, а тут — 10 точних точок, що плавно їдуть разом із машиною.
+    let trusted = false;
+    const farOnly = reasons.length === 1 && reasons[0] === 'точка далеко від маршруту';
+    if (farOnly && f.acc != null && f.acc <= 20) {
+      const L = G.far[G.far.length - 1];
+      if (L && (f.t - L.t > 5000 || NC.dist([L.lat, L.lon], [f.lat, f.lon]) / Math.max(0.5, (f.t - L.t) / 1000) * 3.6 > 130)) G.far = [];
+      G.far.push(f);
+      const a = G.far[0];
+      if (G.far.length >= CFG.GPS_TRUST_FAR && Motion.moving && NC.dist([a.lat, a.lon], [f.lat, f.lon]) >= 60) {
+        Log.ev('gps-trust', { d: Math.round(pr.d), n: G.far.length });
+        reasons.length = 0; trusted = true; G.far = []; G.goodStreak = CFG.GPS_GOOD_NEEDED;
+      }
+    } else G.far = [];
+
     Log.fix = { f, bad: reasons[0] || '' };
     if (reasons.length) {
       G.badStreak++; G.goodStreak = 0; G.lastReason = reasons[0];
@@ -804,6 +821,7 @@
 
     if (st.nav && route) {
       if (st.mode !== 'gps') toGPS();
+      if (trusted && pr.d > CFG.OFFROUTE_D) { st.offStreak = 0; reroute([f.lat, f.lon], true); }
       const weak = (f.acc || 20) > CFG.GPS_WEAK_ACC;
       st.onRoute = pr.d <= 50;
       if (st.onRoute) {
@@ -811,6 +829,7 @@
         // Маленькі відкати назад ігноруємо: це дрижання, машина назад не їде.
         const err = pr.s - st.s;
         let gain = Math.abs(err) > 250 ? 1 : weak ? 0.25 : 0.7;
+        if (Math.abs(err) > 250) Shadow.n.on = Shadow.o.on = false;   // позиція стрибнула — ця самоперевірка вже нечесна, починаємо нову
         if (err < 0 && err > -40) gain *= 0.3;
         st.s = clamp(st.s + gain * err, 0, route.total);
       }
@@ -1302,7 +1321,7 @@
         app: CFG.APP_VER, started: new Date().toISOString(), platform: (W && W.platform) || navigator.platform,
         ua: navigator.userAgent.slice(0, 120), sensors: Sensors.kind, theme, view,
         from: from.map(v => +v.toFixed(5)), to: to.map(v => +v.toFixed(5)),
-        cols: 't,mode,s,lat,lon,acc,spd,gps,std,moving,vEst,k,errNew,errOld,shAge,yaw,lp,hp',
+        cols: 't,mode,s,lat,lon,acc,spd,gps,std,moving,vEst,k,errNew,errOld,shAge,yaw,lp,hp,gyr,upx,upy,upz',
         rows: [], ev: []
       };
       this.t0 = performance.now(); this.lastRow = 0;
@@ -1325,8 +1344,10 @@
         Motion.stdS == null ? null : +Motion.stdS.toFixed(3), Motion.moving ? 1 : 0,
         +(Motion.moving ? curSpeed() : 0).toFixed(1), +st.k.toFixed(2),
         Shadow.n.on ? Math.round(Math.abs(Shadow.n.s - st.s)) : null, Shadow.o.on ? Math.round(Math.abs(Shadow.o.s - st.s)) : null,
-        age, Math.round(Motion.yawDeg), +Motion.lp.toFixed(3), +Motion.hp.toFixed(3)
+        age, Math.round(Motion.yawDeg), +Motion.lp.toFixed(3), +Motion.hp.toFixed(3),
+        +Motion.gyrMax.toFixed(3), ...(Motion.up() || [null, null, null]).map(v => v == null ? null : +v.toFixed(2))
       ]);
+      Motion.gyrMax = 0;
       if (this.cur.rows.length > 18000) this.cur.rows.shift();
       if (now - this.lastSave > 30000) { this.lastSave = now; this.save(); }
     },
@@ -1399,6 +1420,7 @@
           st.kGps += g.speed * dt; st.kOdo += vr * dt;
           if (st.kOdo > 120) { st.k = clamp(st.k + 0.4 * (st.kGps / st.kOdo - st.k), 0.5, 2.5); st.kGps = st.kOdo = 0; }
         }
+        for (const t of route.turns) if (t.s < st.s - 10 && t.s > st.lastTurnS) st.lastTurnS = t.s;
         // тіньові розрахунки: як рахував би навігатор, якби GPS зник
         if (gpsFresh) {
           for (const key of ['n', 'o']) {
