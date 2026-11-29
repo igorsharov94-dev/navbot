@@ -1,3 +1,4 @@
+
 /*
  * MapView — карта на MapLibre з двома режимами:
  *   'classic' — звичайна карта OSM, північ угорі;
@@ -101,7 +102,7 @@
   const MV = {
     map: null, theme: 'classic', ready: false,
     data: { route: [], signals: [], acc: null },
-    markers: { pos: null, start: null, dest: null, pois: [], pins: [] },
+    markers: { pos: null, start: null, dest: null, pois: [], pins: [], alerts: [] },
     posKind: 'gps', bearing: 0, handlers: {},
 
     supported() {
@@ -223,6 +224,29 @@
         const e = el('mv-pin pin', '📌<b>' + pin.name.replace(/[<>&]/g, '') + '</b>');
         e.addEventListener('click', ev => { ev.stopPropagation(); onTap && onTap(pin); });
         this.markers.pins.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat(ll([pin.lat, pin.lon])).addTo(this.map));
+      }
+    },
+
+    setAlerts(list, onTap) {
+      this.markers.alerts.forEach(m => m.remove()); this.markers.alerts = [];
+      for (const alert of list || []) {
+        const lat = Number(alert.locationY), lon = Number(alert.locationX);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+        const kind = String(alert.type || '').toUpperCase();
+        const sub = String(alert.subType || '').toUpperCase();
+        let icon = '⚠️';
+        if (kind === 'POLICE' || sub.includes('POLICE')) icon = '🚓';
+        else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) icon = '🚗';
+        else if (sub.includes('ANIMAL')) icon = '🐾';
+        else if (sub.includes('WEATHER') || sub.includes('FOG') || sub.includes('RAIN') || sub.includes('SNOW')) icon = '🌧️';
+        else if (sub.includes('CLOSED') || sub.includes('CLOSURE')) icon = '⛔';
+        else if (sub.includes('POT_HOLE')) icon = '🕳️';
+        else if (kind === 'JAM') icon = '🚗';
+        const e = document.createElement('button');
+        e.type = 'button'; e.className = 'mv-alert'; e.textContent = icon;
+        e.title = [alert.street, alert.reportDescription || alert.subType || alert.type].filter(Boolean).join(' · ');
+        if (onTap) e.addEventListener('click', ev => { ev.stopPropagation(); onTap(alert); });
+        this.markers.alerts.push(new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat(ll([lat, lon])).addTo(this.map));
       }
     },
 
