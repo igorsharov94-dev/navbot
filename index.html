@@ -1806,7 +1806,7 @@
   button.addEventListener('click', () => {
     enabled = !enabled; button.classList.toggle('on', enabled);
     if (enabled) {
-      refresh(); timer = setInterval(refresh, 180000);
+      refresh(); timer = setInterval(refresh, 3600000);
       notify('Завантажую повідомлення Waze');
     } else {
       clearInterval(timer); timer = null; mv.setAlerts([]);
