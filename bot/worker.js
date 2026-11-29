@@ -31,7 +31,7 @@ export default {
   },
 };
 
-// Кешуємо одну зону на хвилину: користувачі Mini App не витрачають окремий Waze-запит кожен.
+// Кешуємо одну зону на годину: користувачі Mini App не витрачають окремий Waze-запит кожен.
 async function trafficAlerts(request, env, ctx) {
   const cors = {
     'Access-Control-Allow-Origin': APP_ORIGIN,
@@ -54,7 +54,8 @@ async function trafficAlerts(request, env, ctx) {
   const params = new URLSearchParams({
     'bottom-left': '49.15,29.24',
     'top-right': '51.58,32.19',
-    limit: '500'
+    limit: '500',
+    max_age: '1800'
   });
   let upstream;
   try {
@@ -70,7 +71,7 @@ async function trafficAlerts(request, env, ctx) {
   try { data = await upstream.json(); }
   catch (e) { return Response.json({ error: 'waze_invalid_response' }, { status: 502, headers: cors }); }
   const alerts = Array.isArray(data) ? data : (Array.isArray(data.alerts) ? data.alerts : []);
-  const response = Response.json(alerts, { headers: { ...cors, 'Cache-Control': 'public, max-age=60', 'X-Traffic-Cache': 'MISS' } });
+  const response = Response.json(alerts, { headers: { ...cors, 'Cache-Control': 'public, max-age=3600', 'X-Traffic-Cache': 'MISS' } });
   ctx.waitUntil(cache.put(WAZE_CACHE_KEY, response.clone()));
   return response;
 }
