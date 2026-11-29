@@ -1,21 +1,24 @@
 // Посередник для бота «Навігатор без GPS» (Cloudflare Worker) — як у ЛМ10:
 //   • вебхук Telegram: одразу відповідає «ок», а оновлення передає в Apps Script у фоні;
-//   • /send — масова розсилка пачками (не витрачає ліміт Google);
-//   • /app  — позначки з міні-застосунку («відкрили навігатор», «дозволили писати»). Підпис Telegram перевіряє Apps Script.
+//   • /send — масова розсилка пачками;
+//   • /app — події з міні-застосунку;
+//   • /traffic/alerts — кешований прокси Waze для дорожніх значків.
 //
 // 1) Вставте адресу веб-застосунку Apps Script (закінчується на /exec):
 const GAS_URL = 'https://script.google.com/macros/s/ВСТАВТЕ_СЮДИ/exec';
-// 2) У Cloudflare: Settings → Variables and Secrets → Add → тип Secret, назва SEND_KEY, значення — ваш секретний ключ
-//    (той самий, що у властивості скрипта CF_KEY).
+// 2) У Cloudflare додайте Secret SEND_KEY (той самий ключ, що у властивості GAS CF_KEY).
+// 3) Додайте Secret WAZE_API_KEY зі сторінки API Keys у WazeAPI.
 
-const APP_ORIGIN = 'https://igorsharov94-dev.github.io';   // звідки дозволено надсилати позначки
+const APP_ORIGIN = 'https://igorsharov94-dev.github.io';
 const ALLOWED = ['sendMessage', 'sendPhoto', 'sendVideo', 'sendAnimation', 'copyMessage', 'deleteMessage', 'editMessageText'];
-const MAX_IDS = 45;     // безкоштовний план Cloudflare — до 50 запитів за один виклик
-const WAVE = 25;        // скільки повідомлень одночасно (ліміт Telegram ~30/с)
+const MAX_IDS = 45;
+const WAVE = 25;
+const WAZE_CACHE_KEY = new Request('https://navbot-cache.invalid/traffic/alerts/kyiv-v1');
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/traffic/alerts') return trafficAlerts(request, env, ctx);
     if (url.pathname === '/app') return app(request, env, ctx);
     if (request.method === 'POST' && url.pathname === '/send') return sendMany(request, env);
     if (request.method !== 'POST') return new Response('ok');
@@ -27,6 +30,51 @@ export default {
     return new Response('ok');
   },
 };
+
+// Кешуємо одну зону на годину: користувачі Mini App не витрачають окремий Waze-запит кожен.
+async function trafficAlerts(request, env, ctx) {
+  const cors = {
+    'Access-Control-Allow-Origin': APP_ORIGIN,
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin'
+  };
+  if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+  if (request.method !== 'GET') return Response.json({ error: 'method_not_allowed' }, { status: 405, headers: cors });
+  if (!env.WAZE_API_KEY) return Response.json({ error: 'traffic_not_configured' }, { status: 503, headers: cors });
+
+  const cache = caches.default;
+  const cached = await cache.match(WAZE_CACHE_KEY);
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    headers.set('X-Traffic-Cache', 'HIT');
+    return new Response(cached.body, { status: cached.status, headers });
+  }
+
+  const params = new URLSearchParams({
+    'bottom-left': '49.15,29.24',
+    'top-right': '51.58,32.19',
+    limit: '500',
+    max_age: '1800'
+  });
+  let upstream;
+  try {
+    upstream = await fetch('https://api.wazeapi.com/v1/alerts?' + params, {
+      headers: { 'X-API-Key': env.WAZE_API_KEY, 'X-Country': 'eur', 'Accept': 'application/json' }
+    });
+  } catch (e) {
+    return Response.json({ error: 'waze_unavailable' }, { status: 502, headers: cors });
+  }
+  if (!upstream.ok) return Response.json({ error: 'waze_upstream_error', status: upstream.status }, { status: 502, headers: cors });
+
+  let data;
+  try { data = await upstream.json(); }
+  catch (e) { return Response.json({ error: 'waze_invalid_response' }, { status: 502, headers: cors }); }
+  const alerts = Array.isArray(data) ? data : (Array.isArray(data.alerts) ? data.alerts : []);
+  const response = Response.json(alerts, { headers: { ...cors, 'Cache-Control': 'public, max-age=3600', 'X-Traffic-Cache': 'MISS' } });
+  ctx.waitUntil(cache.put(WAZE_CACHE_KEY, response.clone()));
+  return response;
+}
 
 // Позначка з міні-застосунку: { event: 'open' | 'write_ok', initData }
 async function app(request, env, ctx) {
@@ -44,7 +92,7 @@ async function app(request, env, ctx) {
   return new Response('ok', { headers: cors });
 }
 
-// Розсилка пачки: { key, token, method, ids: [...], payload: {...}, items?: [{chat_id, ...}] } → { ok, results: [{id, code, mid}] }
+// Розсилка пачки: { key, token, method, ids: [...], payload: {...}, items?: [{chat_id, ...}] }
 async function sendMany(request, env) {
   let b;
   try { b = await request.json(); } catch (e) { return new Response('bad json', { status: 400 }); }

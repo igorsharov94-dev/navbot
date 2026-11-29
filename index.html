@@ -1766,6 +1766,55 @@
   Loc.start();
   if (!inTg) toast('Відкрито поза Telegram — працює у спрощеному режимі', 3000);
 })();
+</script><script>
+(() => {
+  const fab = document.getElementById('fab');
+  const mv = window.MapView;
+  if (!fab || !mv) return;
+  const style = document.createElement('style');
+  style.textContent = '.mv-alert{width:34px;height:34px;padding:0;border:2px solid #fff;border-radius:50%;background:#d93025;color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.55);cursor:pointer}body.neon .mv-alert{background:#5b21b6;border-color:#e879f9;box-shadow:0 0 10px #d946ef}';
+  document.head.appendChild(style);
+  const button = document.createElement('button');
+  button.id = 'btnTraffic'; button.type = 'button'; button.textContent = '🚧';
+  button.title = 'Показати дорожні повідомлення Waze'; button.setAttribute('aria-label', button.title);
+  fab.appendChild(button);
+  let enabled = false, timer = null, busy = false;
+  const endpoint = 'https://navbot.igorsharov94-d15.workers.dev/traffic/alerts';
+  const notify = text => {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = text; t.style.display = 'block';
+    clearTimeout(notify.timer); notify.timer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+  };
+  const refresh = async () => {
+    if (!enabled || busy || !mv.map) return;
+    busy = true;
+    try {
+      const response = await fetch(endpoint, { cache: 'no-store' });
+      if (!response.ok) throw new Error('traffic unavailable');
+      const alerts = await response.json();
+      if (!Array.isArray(alerts)) throw new Error('bad response');
+      mv.setAlerts(alerts, item => notify([item.street, item.reportDescription || item.subType || item.type].filter(Boolean).join(' · ')));
+      button.title = 'Сховати дорожні повідомлення Waze (' + alerts.length + ')';
+      button.setAttribute('aria-label', button.title);
+    } catch (e) {
+      button.title = 'Дорожні повідомлення Waze недоступні';
+      button.setAttribute('aria-label', button.title);
+      notify('Дорожні повідомлення зараз недоступні');
+    } finally { busy = false; }
+  };
+  button.addEventListener('click', () => {
+    enabled = !enabled; button.classList.toggle('on', enabled);
+    if (enabled) {
+      refresh(); timer = setInterval(refresh, 3600000);
+      notify('Завантажую повідомлення Waze');
+    } else {
+      clearInterval(timer); timer = null; mv.setAlerts([]);
+      button.title = 'Показати дорожні повідомлення Waze';
+      button.setAttribute('aria-label', button.title);
+    }
+  });
+})();
 </script>
 </body>
 </html>
