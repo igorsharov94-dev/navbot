@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="core.js"></script>
-<script src="mapview.js?v=3dd7497"></script>
+<script src="mapview.js?v=d755c57"></script>
 <style>
   :root {
     --bg: var(--tg-theme-bg-color, #ffffff);
@@ -1772,7 +1772,7 @@
   const mv = window.MapView;
   if (!fab || !mv) return;
   const style = document.createElement('style');
-  style.textContent = '.mv-alert{width:34px;height:34px;padding:0;border:2px solid #fff;border-radius:50%;background:#d93025;color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.55);cursor:pointer}body.neon .mv-alert{background:#5b21b6;border-color:#e879f9;box-shadow:0 0 10px #d946ef}';
+  style.textContent = '.mv-alert{width:34px;height:34px;padding:0;border:2px solid #fff;border-radius:50%;background:#d93025;color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.55);cursor:pointer}body.neon .mv-alert{background:#5b21b6;border-color:#e879f9;box-shadow:0 0 10px #d946ef}.traffic-card{position:absolute;z-index:1150;left:10px;right:10px;padding:16px 18px 12px;background:#202124;color:#fff;border-radius:0 0 16px 16px;box-shadow:0 4px 18px #0008;font-family:system-ui,sans-serif}.traffic-card.hidden{display:none}.traffic-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:74px}.traffic-copy{min-width:0}.traffic-title{font-size:22px;line-height:1.15;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.traffic-place{font-size:15px;line-height:1.3;margin-top:4px;color:#f0f0f0}.traffic-icon{width:68px;height:78px;flex:0 0 68px;display:flex;align-items:center;justify-content:center}.traffic-icon svg{width:68px!important;height:78px!important}.traffic-foot{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:34px}.traffic-age{font-size:13px;color:#eee;flex:1}.traffic-votes{font-size:15px;color:#fff;background:#08b9ed;border-radius:24px;padding:7px 12px;font-weight:700}.traffic-close{border:0;border-radius:50%;width:30px;height:30px;padding:0;background:#444;color:#fff;font-size:22px;line-height:1}';
   document.head.appendChild(style);
   const button = document.createElement('button');
   button.id = 'btnTraffic'; button.type = 'button'; button.textContent = '🚧';
@@ -1786,6 +1786,46 @@
     t.textContent = text; t.style.display = 'block';
     clearTimeout(notify.timer); notify.timer = setTimeout(() => { t.style.display = 'none'; }, 2200);
   };
+  const card = document.createElement('section');
+  card.id = 'trafficCard'; card.className = 'traffic-card hidden';
+  card.innerHTML = '<div class="traffic-head"><div class="traffic-copy"><div class="traffic-title"></div><div class="traffic-place"></div></div><div class="traffic-icon"></div></div><div class="traffic-foot"><span class="traffic-age"></span><span class="traffic-votes"></span><button type="button" class="traffic-close" aria-label="Закрити">×</button></div>';
+  document.body.appendChild(card);
+  card.querySelector('.traffic-close').addEventListener('click', () => card.classList.add('hidden'));
+  const alertName = item => {
+    const s = String(item.subType || '').toUpperCase(), t = String(item.type || '').toUpperCase();
+    if (s.includes('FLOOD')) return 'Затоплення дороги';
+    if (s.includes('FOG')) return 'Туман';
+    if (s.includes('ICE') || s.includes('FROST')) return 'Ожеледиця';
+    if (s.includes('CONSTRUCTION')) return 'Ремонтні роботи';
+    if (s.includes('LANE_CLOSED')) return 'Перекрита смуга';
+    if (s.includes('CLOSED') || s.includes('CLOSURE') || t === 'ROAD_CLOSED') return 'Перекриття дороги';
+    if (s.includes('POT_HOLE')) return 'Вибоїна';
+    if (s.includes('ROAD_KILL') || s.includes('ANIMAL')) return 'Тварина на дорозі';
+    if (s.includes('WEATHER') || s.includes('RAIN') || s.includes('SNOW') || s.includes('HAIL') || s.includes('STORM')) return 'Погодні умови';
+    if (s.includes('CAR_STOPPED')) return 'Авто на узбіччі';
+    if (s.includes('OBJECT')) return 'Перешкода на дорозі';
+    if (t === 'POLICE') return 'Поліція';
+    if (t === 'CAMERA') return 'Камера контролю швидкості';
+    if (t === 'ACCIDENT' || s.includes('ACCIDENT')) return s.includes('PILEUP') ? 'Масштабна ДТП' : 'ДТП';
+    if (t === 'JAM') return 'Затор';
+    return 'Небезпека на дорозі';
+  };
+  const showAlertCard = item => {
+    const title = alertName(item);
+    card.querySelector('.traffic-title').textContent = title;
+    card.querySelector('.traffic-place').textContent = [item.street, item.city].filter(Boolean).join(', ') || 'Місце не вказане';
+    const stamp = Date.parse(item.reported_at || '') || Number(item.timestamp) || 0;
+    const mins = stamp ? Math.max(0, Math.floor((Date.now() - stamp) / 60000)) : null;
+    card.querySelector('.traffic-age').textContent = mins == null ? 'Час повідомлення невідомий' : mins < 1 ? 'Щойно' : mins < 60 ? mins + ' хв тому' : Math.floor(mins / 60) + ' год тому';
+    const votes = Number(item.confirmations ?? item.nThumbsUp ?? 0);
+    card.querySelector('.traffic-votes').textContent = '👍 ' + (Number.isFinite(votes) ? votes : 0);
+    const marker = mv.markers.alerts.find(m => {
+      const p = m.getLngLat(); return Math.abs(p.lat - Number(item.locationY)) < 1e-6 && Math.abs(p.lng - Number(item.locationX)) < 1e-6;
+    });
+    card.querySelector('.traffic-icon').innerHTML = marker ? marker.getElement().innerHTML : '';
+    card.style.top = Math.max(92, (document.getElementById('top')?.offsetHeight || 0) + 18) + 'px';
+    card.classList.remove('hidden');
+  };
   const refresh = async () => {
     if (!enabled || busy || !mv.map) return;
     busy = true;
@@ -1794,7 +1834,7 @@
       if (!response.ok) throw new Error('traffic unavailable');
       const alerts = await response.json();
       if (!Array.isArray(alerts)) throw new Error('bad response');
-      mv.setAlerts(alerts, item => notify([item.street, item.reportDescription || item.subType || item.type].filter(Boolean).join(' · ')));
+      mv.setAlerts(alerts, showAlertCard);
       button.title = 'Сховати дорожні повідомлення Waze (' + alerts.length + ')';
       button.setAttribute('aria-label', button.title);
     } catch (e) {
