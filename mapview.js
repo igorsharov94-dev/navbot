@@ -244,18 +244,18 @@
       const pictograms = {
         ice: '<rect x="20" y="9" width="24" height="46" rx="5" fill="#e6e9ed" stroke="#252b33" stroke-width="3"/><path d="M25 20h14M25 27h14M25 34h14" stroke="#12bce8" stroke-width="4" stroke-linecap="round"/><path d="M32 39v10m-5-5 5 5 5-5" fill="none" stroke="#12bce8" stroke-width="3"/>',
         weather: '<path d="M18 36a11 11 0 0 1 2-22 15 15 0 0 1 27 5 9 9 0 0 1 1 17H18Z" fill="#d9dee6" stroke="#252b33" stroke-width="3"/><path d="m29 32-7 12h7l-3 10 13-16h-8l4-6" fill="#11c9ed" stroke="#252b33" stroke-width="2" stroke-linejoin="round"/><path d="m43 41-3 5m10-5-3 5" stroke="#eafaff" stroke-width="3" stroke-linecap="round"/>',
-        works: '<rect x="12" y="11" width="40" height="42" rx="4" fill="#f8fafc" stroke="#252b33" stroke-width="4"/><path d="M31 22h8l6 19H25l6-19Z" fill="#f47b20" stroke="#252b33" stroke-width="2"/><path d="M29 35h14M32 27h6" stroke="#fff" stroke-width="4"/><rect x="26" y="41" width="20" height="3" rx="1" fill="#252b33"/>',
-        closure: '<rect x="11" y="11" width="42" height="42" rx="4" fill="#f8fafc" stroke="#252b33" stroke-width="4"/><path d="M17 22h30v12H17z" fill="#e33b32" stroke="#252b33" stroke-width="2"/><path d="m20 22 10 12m7-12 10 12" stroke="#fff" stroke-width="5"/><path d="M21 38h22M25 39v8m14-8v8" stroke="#252b33" stroke-width="3"/>',
-        pothole: '<rect x="11" y="11" width="42" height="42" rx="4" fill="#f8fafc" stroke="#252b33" stroke-width="4"/><path d="M17 21h30v24H17z" fill="#606a78" stroke="#252b33" stroke-width="2"/><ellipse cx="32" cy="34" rx="11" ry="5" fill="#15191f"/><path d="M22 42h20" stroke="#fff" stroke-width="2"/>',
-        animal: '<path d="M20 35c0-7 6-11 12-11s12 4 12 11c0 6-5 10-12 10s-12-4-12-10Z" fill="#252b33"/><circle cx="17" cy="20" r="5" fill="#252b33"/><circle cx="28" cy="15" r="5" fill="#252b33"/><circle cx="39" cy="16" r="5" fill="#252b33"/><circle cx="48" cy="22" r="5" fill="#252b33"/>',
+        works: '<path d="M13 26c0-9 7-16 19-16s19 7 19 16v4H13v-4Z" fill="#f5c93d" stroke="#984639" stroke-width="4" stroke-linejoin="round"/><path d="M13 25h38M22 14l-2 12m22-12 2 12M17 32c2 10 8 16 15 16s13-6 15-16" fill="none" stroke="#984639" stroke-width="4" stroke-linecap="round"/><path d="M24 38c3 3 13 3 16 0" fill="none" stroke="#984639" stroke-width="3" stroke-linecap="round"/>',
+        closure: '<rect x="10" y="15" width="44" height="19" rx="3" fill="#f4f1e8" stroke="#8d3f31" stroke-width="4"/><path d="m14 16 14 0-12 17h-6Zm20 0h12L34 33H22Z" fill="#e34b55"/><path d="M18 35v17h9V35m12 0v17h9V35" fill="#d7d4cb" stroke="#8d3f31" stroke-width="4" stroke-linejoin="round"/><path d="M15 24h34" stroke="#fff" stroke-width="2"/>',
+        pothole: '<ellipse cx="32" cy="50" rx="21" ry="8" fill="#59636d" stroke="#763e32" stroke-width="3"/><ellipse cx="32" cy="49" rx="13" ry="4.5" fill="#111820"/><path d="M31 33v12" stroke="#9b4636" stroke-width="4" stroke-linecap="round"/><path d="M32 7 55 34H9L32 7Z" fill="#ffcf3f" stroke="#9b4636" stroke-width="4" stroke-linejoin="round"/><path d="M32 16v8" stroke="#9b4636" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="29" r="2.2" fill="#9b4636"/>',
+        animal: '<path d="M16 37c5-3 6-11 11-11h9c5 0 6 6 5 11l5 8-4 4-9-8-7 3-4 8h-7l3-12-8 3-5 8H9l2-11c1-4 2-8 5-13l1-8 5-3 4 5-2 5Z" fill="none" stroke="#914332" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 26c1-4-1-8-5-10l-5-2m10 11 7-4-2-6m-11 0-3-6m8 6 3-6" fill="none" stroke="#914332" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
         police: '<path d="M14 38h36l-4-13H22l-8 13Z" fill="#f8fafc" stroke="#252b33" stroke-width="3"/><path d="M22 25h17l5 9H17l5-9Z" fill="#20a7e8" stroke="#252b33" stroke-width="2"/><path d="M28 19h10v5H28z" fill="#ef4444" stroke="#252b33" stroke-width="2"/><circle cx="22" cy="40" r="4" fill="#252b33"/><circle cx="43" cy="40" r="4" fill="#252b33"/>',
         camera: '<rect x="12" y="17" width="40" height="31" rx="5" fill="#e5e7eb" stroke="#252b33" stroke-width="3"/><circle cx="34" cy="32" r="10" fill="#f47b20" stroke="#252b33" stroke-width="3"/><circle cx="34" cy="32" r="4" fill="#252b33"/><path d="M18 17v-5h11v5" fill="#e5e7eb" stroke="#252b33" stroke-width="3"/>',
-        crash: '<path d="M9 40h23l-3-10H15L9 40Zm24 3h22l-3-10H39l-6 10Z" fill="#22a8e8" stroke="#252b33" stroke-width="3"/><path d="m36 10 3 7 8-2-5 7 6 5-9 1-3 8-3-8-9-1 6-5-5-7 8 2 3-7Z" fill="#ff6b35" stroke="#252b33" stroke-width="2"/><circle cx="17" cy="42" r="3" fill="#252b33"/><circle cx="45" cy="45" r="3" fill="#252b33"/>',
+        crash: '<path d="M12 37h24l-3-12H20l-8 12Z" fill="#13b9f1" stroke="#194c82" stroke-width="4"/><path d="M30 30h22l-3-12H38l-8 12Z" fill="#18b96c" stroke="#155c48" stroke-width="4"/><path d="M16 37v7m16-7v7m7-14v7m12-7v7" stroke="#59636d" stroke-width="4"/><path d="m32 4 4 7 8-3-3 8 7 4-8 3-1 9-6-6-7 5 2-9-7-4 9-2 2-8Z" fill="#fff" stroke="#bd4d39" stroke-width="4" stroke-linejoin="round"/>',
         car: '<path d="M13 37h38l-4-13H22l-9 13Z" fill="#fff" stroke="#252b33" stroke-width="3"/><path d="M23 24h16l5 9H17l6-9Z" fill="#38bdf8" stroke="#252b33" stroke-width="2"/><circle cx="22" cy="40" r="4" fill="#252b33"/><circle cx="43" cy="40" r="4" fill="#252b33"/>',
         jam: '<path d="M7 38h25l-3-9H14l-7 9Zm24 5h27l-4-10H37l-6 10Z" fill="#fff" stroke="#252b33" stroke-width="3"/><path d="M16 29h12m15 4h10" stroke="#38bdf8" stroke-width="3"/><circle cx="16" cy="40" r="3" fill="#252b33"/><circle cx="25" cy="40" r="3" fill="#252b33"/><circle cx="39" cy="45" r="3" fill="#252b33"/><circle cx="50" cy="45" r="3" fill="#252b33"/>',
         warning: '<path d="M32 9 56 51H8L32 9Z" fill="#ffda37" stroke="#252b33" stroke-width="4" stroke-linejoin="round"/><path d="M32 23v13" stroke="#252b33" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="43" r="2.8" fill="#252b33"/>'
       };
-      const svg = key => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">' + pictograms[key] + '</svg>';
+      const svg = (key, tone) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 58" width="48" height="58" aria-hidden="true"><path d="M24 57 8.4 38.5A24 24 0 1 1 39.6 38.5Z" fill="#fff"/><path d="M24 51 11 35.5a20 20 0 1 1 26 0Z" fill="' + tone + '"/><g transform="translate(0 -2) scale(.75)">' + pictograms[key] + '</g></svg>';
       for (const alert of list || []) {
         const lat = Number(alert.locationY), lon = Number(alert.locationX);
         if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
@@ -266,24 +266,24 @@
         else if (sub.includes('WEATHER') || sub.includes('FOG') || sub.includes('RAIN') || sub.includes('SNOW') || sub.includes('HAIL') || sub.includes('STORM')) pictogram = 'weather';
         else if (kind === 'POLICE' || sub.includes('POLICE')) pictogram = 'police';
         else if (kind === 'CAMERA' || sub.includes('CAMERA')) pictogram = 'camera';
-        else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) { pictogram = 'crash'; tone = '#f8fafc'; }
+        else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) { pictogram = 'crash'; tone = '#b8c4c4'; }
         else if (sub.includes('ANIMAL') || sub.includes('ROAD_KILL')) pictogram = 'animal';
-        else if (sub.includes('CONSTRUCTION') || sub.includes('LANE_CLOSED')) { pictogram = 'works'; tone = '#f8fafc'; }
-        else if (sub.includes('CLOSED') || sub.includes('CLOSURE') || kind === 'ROAD_CLOSED') { pictogram = 'closure'; tone = '#f8fafc'; }
+        else if (sub.includes('CONSTRUCTION') || sub.includes('LANE_CLOSED')) { pictogram = 'works'; tone = '#f3b92e'; }
+        else if (sub.includes('CLOSED') || sub.includes('CLOSURE') || kind === 'ROAD_CLOSED') { pictogram = 'closure'; tone = '#ee7d31'; }
         else if (sub.includes('POT_HOLE')) pictogram = 'pothole';
         else if (sub.includes('CAR_STOPPED')) pictogram = 'car';
         else if (kind === 'JAM') { pictogram = 'jam'; tone = '#fb923c'; }
         const label = subtypeLabels[sub] || typeLabels[kind] || 'Дорожна подія';
         const e = document.createElement('button');
-        e.type = 'button'; e.className = 'mv-alert'; e.innerHTML = svg(pictogram);
-        e.style.width = '46px'; e.style.height = '46px'; e.style.padding = '0'; e.style.boxSizing = 'border-box';
-        e.style.border = '3px solid #fff'; e.style.borderRadius = '50%'; e.style.display = 'flex';
-        e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.backgroundColor = tone;
+        e.type = 'button'; e.className = 'mv-alert'; e.innerHTML = svg(pictogram, tone);
+        e.style.width = '48px'; e.style.height = '58px'; e.style.padding = '0'; e.style.boxSizing = 'border-box';
+        e.style.border = '0'; e.style.borderRadius = '0'; e.style.display = 'flex';
+        e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.backgroundColor = 'transparent';
         e.style.boxShadow = '0 1px 5px rgba(0,0,0,.55)'; e.style.cursor = 'pointer';
         e.title = [alert.street, label].filter(Boolean).join(' · ');
         e.setAttribute('aria-label', e.title);
         if (onTap) e.addEventListener('click', ev => { ev.stopPropagation(); onTap(alert); });
-        this.markers.alerts.push(new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat(ll([lat, lon])).addTo(this.map));
+        this.markers.alerts.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat(ll([lat, lon])).addTo(this.map));
       }
     },
 setView(p, z) { this.map.jumpTo({ center: ll(p), zoom: z }); },
