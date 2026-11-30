@@ -232,44 +232,61 @@
       const subtypeLabels = {
         ACCIDENT_MINOR: 'ДТП', ACCIDENT_MAJOR: 'Серйозна ДТП', ACCIDENT_PILEUP: 'Масове ДТП',
         HAZARD_ON_ROAD_CONSTRUCTION: 'Дорожні роботи', HAZARD_ON_ROAD_POT_HOLE: 'Яма на дорозі',
-        HAZARD_ON_ROAD_OBJECT: 'Перешкода на дорозі', HAZARD_ON_ROAD_ICE: 'Ожеледиця',
+        HAZARD_ON_ROAD_OBJECT: 'Перешкода на дорозі', HAZARD_ON_ROAD_ICE: 'Ожеледиця', HAZARD_WEATHER_ICE: 'Ожеледиця',
         HAZARD_ON_SHOULDER_CAR_STOPPED: 'Авто на узбіччі', HAZARD_ON_ROAD_CAR_STOPPED: 'Зупинене авто',
         HAZARD_WEATHER_HEAVY_SNOW: 'Сильний снігопад', HAZARD_WEATHER_HAIL: 'Град',
-        HAZARD_WEATHER_FOG: 'Туман', HAZARD_WEATHER_HEAVY_RAIN: 'Сильний дощ',
+        HAZARD_WEATHER_FOG: 'Туман', HAZARD_WEATHER_HEAVY_RAIN: 'Сильний дощ', HAZARD_WEATHER_STORM: 'Гроза',
         HAZARD_WEATHER_FLOOD: 'Підтоплення', HAZARD_ON_ROAD_ROAD_KILL: 'Тварина на дорозі',
         HAZARD_ON_ROAD_LANE_CLOSED: 'Смуга перекрита', ROAD_CLOSED: 'Перекриття дороги',
         POLICE: 'Поліція', CAMERA: 'Камера контролю швидкості', JAM: 'Затор'
       };
       const typeLabels = { POLICE: 'Поліція', CAMERA: 'Камера контролю швидкості', ACCIDENT: 'ДТП', HAZARD: 'Небезпека на дорозі', ROAD_CLOSED: 'Перекриття дороги', JAM: 'Затор' };
+      const pictograms = {
+        ice: '<rect x="20" y="9" width="24" height="46" rx="5" fill="#e6e9ed" stroke="#252b33" stroke-width="3"/><path d="M25 20h14M25 27h14M25 34h14" stroke="#12bce8" stroke-width="4" stroke-linecap="round"/><path d="M32 39v10m-5-5 5 5 5-5" fill="none" stroke="#12bce8" stroke-width="3"/>',
+        weather: '<path d="M18 36a11 11 0 0 1 2-22 15 15 0 0 1 27 5 9 9 0 0 1 1 17H18Z" fill="#d9dee6" stroke="#252b33" stroke-width="3"/><path d="m29 32-7 12h7l-3 10 13-16h-8l4-6" fill="#11c9ed" stroke="#252b33" stroke-width="2" stroke-linejoin="round"/><path d="m43 41-3 5m10-5-3 5" stroke="#eafaff" stroke-width="3" stroke-linecap="round"/>',
+        works: '<rect x="12" y="11" width="40" height="42" rx="4" fill="#f8fafc" stroke="#252b33" stroke-width="4"/><path d="M31 22h8l6 19H25l6-19Z" fill="#f47b20" stroke="#252b33" stroke-width="2"/><path d="M29 35h14M32 27h6" stroke="#fff" stroke-width="4"/><rect x="26" y="41" width="20" height="3" rx="1" fill="#252b33"/>',
+        closure: '<rect x="11" y="11" width="42" height="42" rx="4" fill="#f8fafc" stroke="#252b33" stroke-width="4"/><path d="M17 22h30v12H17z" fill="#e33b32" stroke="#252b33" stroke-width="2"/><path d="m20 22 10 12m7-12 10 12" stroke="#fff" stroke-width="5"/><path d="M21 38h22M25 39v8m14-8v8" stroke="#252b33" stroke-width="3"/>',
+        pothole: '<rect x="11" y="11" width="42" height="42" rx="4" fill="#f8fafc" stroke="#252b33" stroke-width="4"/><path d="M17 21h30v24H17z" fill="#606a78" stroke="#252b33" stroke-width="2"/><ellipse cx="32" cy="34" rx="11" ry="5" fill="#15191f"/><path d="M22 42h20" stroke="#fff" stroke-width="2"/>',
+        animal: '<path d="M20 35c0-7 6-11 12-11s12 4 12 11c0 6-5 10-12 10s-12-4-12-10Z" fill="#252b33"/><circle cx="17" cy="20" r="5" fill="#252b33"/><circle cx="28" cy="15" r="5" fill="#252b33"/><circle cx="39" cy="16" r="5" fill="#252b33"/><circle cx="48" cy="22" r="5" fill="#252b33"/>',
+        police: '<path d="M14 38h36l-4-13H22l-8 13Z" fill="#f8fafc" stroke="#252b33" stroke-width="3"/><path d="M22 25h17l5 9H17l5-9Z" fill="#20a7e8" stroke="#252b33" stroke-width="2"/><path d="M28 19h10v5H28z" fill="#ef4444" stroke="#252b33" stroke-width="2"/><circle cx="22" cy="40" r="4" fill="#252b33"/><circle cx="43" cy="40" r="4" fill="#252b33"/>',
+        camera: '<rect x="12" y="17" width="40" height="31" rx="5" fill="#e5e7eb" stroke="#252b33" stroke-width="3"/><circle cx="34" cy="32" r="10" fill="#f47b20" stroke="#252b33" stroke-width="3"/><circle cx="34" cy="32" r="4" fill="#252b33"/><path d="M18 17v-5h11v5" fill="#e5e7eb" stroke="#252b33" stroke-width="3"/>',
+        crash: '<path d="M9 40h23l-3-10H15L9 40Zm24 3h22l-3-10H39l-6 10Z" fill="#22a8e8" stroke="#252b33" stroke-width="3"/><path d="m36 10 3 7 8-2-5 7 6 5-9 1-3 8-3-8-9-1 6-5-5-7 8 2 3-7Z" fill="#ff6b35" stroke="#252b33" stroke-width="2"/><circle cx="17" cy="42" r="3" fill="#252b33"/><circle cx="45" cy="45" r="3" fill="#252b33"/>',
+        car: '<path d="M13 37h38l-4-13H22l-9 13Z" fill="#fff" stroke="#252b33" stroke-width="3"/><path d="M23 24h16l5 9H17l6-9Z" fill="#38bdf8" stroke="#252b33" stroke-width="2"/><circle cx="22" cy="40" r="4" fill="#252b33"/><circle cx="43" cy="40" r="4" fill="#252b33"/>',
+        jam: '<path d="M7 38h25l-3-9H14l-7 9Zm24 5h27l-4-10H37l-6 10Z" fill="#fff" stroke="#252b33" stroke-width="3"/><path d="M16 29h12m15 4h10" stroke="#38bdf8" stroke-width="3"/><circle cx="16" cy="40" r="3" fill="#252b33"/><circle cx="25" cy="40" r="3" fill="#252b33"/><circle cx="39" cy="45" r="3" fill="#252b33"/><circle cx="50" cy="45" r="3" fill="#252b33"/>',
+        warning: '<path d="M32 9 56 51H8L32 9Z" fill="#ffda37" stroke="#252b33" stroke-width="4" stroke-linejoin="round"/><path d="M32 23v13" stroke="#252b33" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="43" r="2.8" fill="#252b33"/>'
+      };
+      const svg = key => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">' + pictograms[key] + '</svg>';
       for (const alert of list || []) {
         const lat = Number(alert.locationY), lon = Number(alert.locationX);
         if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
         const kind = String(alert.type || '').toUpperCase();
         const sub = String(alert.subType || '').toUpperCase();
-        let icon = '⚠️', tone = '#facc15';
-        if (kind === 'POLICE' || sub.includes('POLICE')) { icon = '🚓'; tone = '#facc15'; }
-        else if (kind === 'CAMERA' || sub.includes('CAMERA')) { icon = '📸'; tone = '#facc15'; }
-        else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) { icon = '🚗💥'; tone = '#f8fafc'; }
-        else if (sub.includes('ANIMAL') || sub.includes('ROAD_KILL')) { icon = '🐾'; tone = '#facc15'; }
-        else if (sub.includes('CONSTRUCTION')) { icon = '🚧'; tone = '#fbbf24'; }
-        else if (sub.includes('CLOSED') || sub.includes('CLOSURE') || kind === 'ROAD_CLOSED') { icon = '🚧'; tone = '#fb923c'; }
-        else if (sub.includes('POT_HOLE')) { icon = '🕳️'; tone = '#facc15'; }
-        else if (sub.includes('CAR_STOPPED')) { icon = '🚘'; tone = '#facc15'; }
-        else if (sub.includes('WEATHER') || sub.includes('FOG') || sub.includes('RAIN') || sub.includes('SNOW') || sub.includes('HAIL')) {
-          icon = sub.includes('SNOW') ? '🌨️' : sub.includes('HAIL') ? '🌧️' : sub.includes('FOG') ? '🌫️' : '🌧️';
-          tone = '#facc15';
-        } else if (kind === 'JAM') { icon = '🚗'; tone = '#fb923c'; }
+        let pictogram = 'warning', tone = '#ffd21c';
+        if (sub.includes('ICE') || sub.includes('FROST')) pictogram = 'ice';
+        else if (sub.includes('WEATHER') || sub.includes('FOG') || sub.includes('RAIN') || sub.includes('SNOW') || sub.includes('HAIL') || sub.includes('STORM')) pictogram = 'weather';
+        else if (kind === 'POLICE' || sub.includes('POLICE')) pictogram = 'police';
+        else if (kind === 'CAMERA' || sub.includes('CAMERA')) pictogram = 'camera';
+        else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) { pictogram = 'crash'; tone = '#f8fafc'; }
+        else if (sub.includes('ANIMAL') || sub.includes('ROAD_KILL')) pictogram = 'animal';
+        else if (sub.includes('CONSTRUCTION') || sub.includes('LANE_CLOSED')) { pictogram = 'works'; tone = '#f8fafc'; }
+        else if (sub.includes('CLOSED') || sub.includes('CLOSURE') || kind === 'ROAD_CLOSED') { pictogram = 'closure'; tone = '#f8fafc'; }
+        else if (sub.includes('POT_HOLE')) pictogram = 'pothole';
+        else if (sub.includes('CAR_STOPPED')) pictogram = 'car';
+        else if (kind === 'JAM') { pictogram = 'jam'; tone = '#fb923c'; }
         const label = subtypeLabels[sub] || typeLabels[kind] || 'Дорожна подія';
         const e = document.createElement('button');
-        e.type = 'button'; e.className = 'mv-alert'; e.textContent = icon;
-        e.style.backgroundColor = tone;
+        e.type = 'button'; e.className = 'mv-alert'; e.innerHTML = svg(pictogram);
+        e.style.width = '46px'; e.style.height = '46px'; e.style.padding = '0'; e.style.boxSizing = 'border-box';
+        e.style.border = '3px solid #fff'; e.style.borderRadius = '50%'; e.style.display = 'flex';
+        e.style.alignItems = 'center'; e.style.justifyContent = 'center'; e.style.backgroundColor = tone;
+        e.style.boxShadow = '0 1px 5px rgba(0,0,0,.55)'; e.style.cursor = 'pointer';
         e.title = [alert.street, label].filter(Boolean).join(' · ');
         e.setAttribute('aria-label', e.title);
         if (onTap) e.addEventListener('click', ev => { ev.stopPropagation(); onTap(alert); });
         this.markers.alerts.push(new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat(ll([lat, lon])).addTo(this.map));
       }
     },
-    setView(p, z) { this.map.jumpTo({ center: ll(p), zoom: z }); },
+setView(p, z) { this.map.jumpTo({ center: ll(p), zoom: z }); },
 
     fit(pts, padding) {
       if (!pts || !pts.length) return;
