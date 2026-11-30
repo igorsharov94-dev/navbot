@@ -243,6 +243,8 @@
       const typeLabels = { POLICE: 'Поліція', CAMERA: 'Камера контролю швидкості', ACCIDENT: 'ДТП', HAZARD: 'Небезпека на дорозі', ROAD_CLOSED: 'Перекриття дороги', JAM: 'Затор' };
       const pictograms = {
         ice: '<rect x="20" y="9" width="24" height="46" rx="5" fill="#e6e9ed" stroke="#252b33" stroke-width="3"/><path d="M25 20h14M25 27h14M25 34h14" stroke="#12bce8" stroke-width="4" stroke-linecap="round"/><path d="M32 39v10m-5-5 5 5 5-5" fill="none" stroke="#12bce8" stroke-width="3"/>',
+        fog: '<path d="M10 37h39M15 44h31M8 51h24" fill="none" stroke="#59636d" stroke-width="3.5" stroke-linecap="round"/><path d="M12 35a9 9 0 0 1 6-15 13 13 0 0 1 24 1 8 8 0 0 1 1 14H12Z" fill="#d2d5d8" stroke="#45484b" stroke-width="3.5" stroke-linejoin="round"/>',
+        flood: '<path d="M7 42q6-5 12 0t12 0 12 0 12 0v12H7Z" fill="#31bde8" stroke="#176c98" stroke-width="3"/><path d="M15 31h30l-3-12H20l-5 12Z" fill="#e04b27" stroke="#493b35" stroke-width="3"/><path d="M22 19l3-7h12l4 7" fill="#f4bb36" stroke="#493b35" stroke-width="3"/><path d="M14 35h34" stroke="#493b35" stroke-width="3" stroke-linecap="round"/>',
         weather: '<path d="M16 36a12 12 0 0 1 3-23 16 16 0 0 1 29 6 9 9 0 0 1-1 18H16Z" fill="#d2d5d8" stroke="#45484b" stroke-width="4" stroke-linejoin="round"/><path d="m26 31-7 12h8l-3 12 14-18h-9l4-6" fill="#24b9e8" stroke="#45484b" stroke-width="2.5" stroke-linejoin="round"/><path d="m42 42-2 5m9-5-2 5" stroke="#f4c333" stroke-width="3.5" stroke-linecap="round"/>',
         works: '<path d="M13 26c0-9 7-16 19-16s19 7 19 16v4H13v-4Z" fill="#f5c93d" stroke="#984639" stroke-width="4" stroke-linejoin="round"/><path d="M13 25h38M22 14l-2 12m22-12 2 12M17 32c2 10 8 16 15 16s13-6 15-16" fill="none" stroke="#984639" stroke-width="4" stroke-linecap="round"/><path d="M24 38c3 3 13 3 16 0" fill="none" stroke="#984639" stroke-width="3" stroke-linecap="round"/>',
         cone: '<path d="M27 9h10l12 42H15L27 9Z" fill="#f47721" stroke="#413b37" stroke-width="4" stroke-linejoin="round"/><path d="M23 24h18M19 38h26" stroke="#fff" stroke-width="6"/><path d="M13 52h38" stroke="#413b37" stroke-width="4" stroke-linecap="round"/>',
@@ -264,7 +266,9 @@
         const sub = String(alert.subType || '').toUpperCase();
         let pictogram = 'warning', tone = '#ffd21c';
         if (sub.includes('ICE') || sub.includes('FROST')) pictogram = 'ice';
-        else if (sub.includes('WEATHER') || sub.includes('FOG') || sub.includes('RAIN') || sub.includes('SNOW') || sub.includes('HAIL') || sub.includes('STORM')) pictogram = 'weather';
+        else if (sub.includes('FLOOD')) { pictogram = 'flood'; tone = '#55bde6'; }
+        else if (sub.includes('FOG')) { pictogram = 'fog'; tone = '#d8dadd'; }
+        else if (sub.includes('WEATHER') || sub.includes('RAIN') || sub.includes('SNOW') || sub.includes('HAIL') || sub.includes('STORM')) pictogram = 'weather';
         else if (kind === 'POLICE' || sub.includes('POLICE')) pictogram = 'police';
         else if (kind === 'CAMERA' || sub.includes('CAMERA')) pictogram = 'camera';
         else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) { pictogram = 'crash'; tone = '#b8c4c4'; }
