@@ -243,8 +243,9 @@
       const typeLabels = { POLICE: 'Поліція', CAMERA: 'Камера контролю швидкості', ACCIDENT: 'ДТП', HAZARD: 'Небезпека на дорозі', ROAD_CLOSED: 'Перекриття дороги', JAM: 'Затор' };
       const pictograms = {
         ice: '<rect x="20" y="9" width="24" height="46" rx="5" fill="#e6e9ed" stroke="#252b33" stroke-width="3"/><path d="M25 20h14M25 27h14M25 34h14" stroke="#12bce8" stroke-width="4" stroke-linecap="round"/><path d="M32 39v10m-5-5 5 5 5-5" fill="none" stroke="#12bce8" stroke-width="3"/>',
-        weather: '<path d="M18 36a11 11 0 0 1 2-22 15 15 0 0 1 27 5 9 9 0 0 1 1 17H18Z" fill="#d9dee6" stroke="#252b33" stroke-width="3"/><path d="m29 32-7 12h7l-3 10 13-16h-8l4-6" fill="#11c9ed" stroke="#252b33" stroke-width="2" stroke-linejoin="round"/><path d="m43 41-3 5m10-5-3 5" stroke="#eafaff" stroke-width="3" stroke-linecap="round"/>',
+        weather: '<path d="M16 36a12 12 0 0 1 3-23 16 16 0 0 1 29 6 9 9 0 0 1-1 18H16Z" fill="#d2d5d8" stroke="#45484b" stroke-width="4" stroke-linejoin="round"/><path d="m26 31-7 12h8l-3 12 14-18h-9l4-6" fill="#24b9e8" stroke="#45484b" stroke-width="2.5" stroke-linejoin="round"/><path d="m42 42-2 5m9-5-2 5" stroke="#f4c333" stroke-width="3.5" stroke-linecap="round"/>',
         works: '<path d="M13 26c0-9 7-16 19-16s19 7 19 16v4H13v-4Z" fill="#f5c93d" stroke="#984639" stroke-width="4" stroke-linejoin="round"/><path d="M13 25h38M22 14l-2 12m22-12 2 12M17 32c2 10 8 16 15 16s13-6 15-16" fill="none" stroke="#984639" stroke-width="4" stroke-linecap="round"/><path d="M24 38c3 3 13 3 16 0" fill="none" stroke="#984639" stroke-width="3" stroke-linecap="round"/>',
+        cone: '<path d="M27 9h10l12 42H15L27 9Z" fill="#f47721" stroke="#413b37" stroke-width="4" stroke-linejoin="round"/><path d="M23 24h18M19 38h26" stroke="#fff" stroke-width="6"/><path d="M13 52h38" stroke="#413b37" stroke-width="4" stroke-linecap="round"/>',
         closure: '<rect x="10" y="15" width="44" height="19" rx="3" fill="#f4f1e8" stroke="#8d3f31" stroke-width="4"/><path d="m14 16 14 0-12 17h-6Zm20 0h12L34 33H22Z" fill="#e34b55"/><path d="M18 35v17h9V35m12 0v17h9V35" fill="#d7d4cb" stroke="#8d3f31" stroke-width="4" stroke-linejoin="round"/><path d="M15 24h34" stroke="#fff" stroke-width="2"/>',
         pothole: '<ellipse cx="32" cy="50" rx="21" ry="8" fill="#59636d" stroke="#763e32" stroke-width="3"/><ellipse cx="32" cy="49" rx="13" ry="4.5" fill="#111820"/><path d="M31 33v12" stroke="#9b4636" stroke-width="4" stroke-linecap="round"/><path d="M32 7 55 34H9L32 7Z" fill="#ffcf3f" stroke="#9b4636" stroke-width="4" stroke-linejoin="round"/><path d="M32 16v8" stroke="#9b4636" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="29" r="2.2" fill="#9b4636"/>',
         animal: '<path d="M16 37c5-3 6-11 11-11h9c5 0 6 6 5 11l5 8-4 4-9-8-7 3-4 8h-7l3-12-8 3-5 8H9l2-11c1-4 2-8 5-13l1-8 5-3 4 5-2 5Z" fill="none" stroke="#914332" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 26c1-4-1-8-5-10l-5-2m10 11 7-4-2-6m-11 0-3-6m8 6 3-6" fill="none" stroke="#914332" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -268,7 +269,8 @@
         else if (kind === 'CAMERA' || sub.includes('CAMERA')) pictogram = 'camera';
         else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) { pictogram = 'crash'; tone = '#b8c4c4'; }
         else if (sub.includes('ANIMAL') || sub.includes('ROAD_KILL')) pictogram = 'animal';
-        else if (sub.includes('CONSTRUCTION') || sub.includes('LANE_CLOSED')) { pictogram = 'works'; tone = '#f3b92e'; }
+        else if (sub.includes('CONSTRUCTION')) { pictogram = 'works'; tone = '#f3b92e'; }
+        else if (sub.includes('LANE_CLOSED')) { pictogram = 'cone'; tone = '#f3b92e'; }
         else if (sub.includes('CLOSED') || sub.includes('CLOSURE') || kind === 'ROAD_CLOSED') { pictogram = 'closure'; tone = '#ee7d31'; }
         else if (sub.includes('POT_HOLE')) pictogram = 'pothole';
         else if (sub.includes('CAR_STOPPED')) pictogram = 'car';
