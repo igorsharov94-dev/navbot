@@ -229,27 +229,46 @@
 
     setAlerts(list, onTap) {
       this.markers.alerts.forEach(m => m.remove()); this.markers.alerts = [];
+      const subtypeLabels = {
+        ACCIDENT_MINOR: 'ДТП', ACCIDENT_MAJOR: 'Серйозна ДТП', ACCIDENT_PILEUP: 'Масове ДТП',
+        HAZARD_ON_ROAD_CONSTRUCTION: 'Дорожні роботи', HAZARD_ON_ROAD_POT_HOLE: 'Яма на дорозі',
+        HAZARD_ON_ROAD_OBJECT: 'Перешкода на дорозі', HAZARD_ON_ROAD_ICE: 'Ожеледиця',
+        HAZARD_ON_SHOULDER_CAR_STOPPED: 'Авто на узбіччі', HAZARD_ON_ROAD_CAR_STOPPED: 'Зупинене авто',
+        HAZARD_WEATHER_HEAVY_SNOW: 'Сильний снігопад', HAZARD_WEATHER_HAIL: 'Град',
+        HAZARD_WEATHER_FOG: 'Туман', HAZARD_WEATHER_HEAVY_RAIN: 'Сильний дощ',
+        HAZARD_WEATHER_FLOOD: 'Підтоплення', HAZARD_ON_ROAD_ROAD_KILL: 'Тварина на дорозі',
+        HAZARD_ON_ROAD_LANE_CLOSED: 'Смуга перекрита', ROAD_CLOSED: 'Перекриття дороги',
+        POLICE: 'Поліція', CAMERA: 'Камера контролю швидкості', JAM: 'Затор'
+      };
+      const typeLabels = { POLICE: 'Поліція', CAMERA: 'Камера контролю швидкості', ACCIDENT: 'ДТП', HAZARD: 'Небезпека на дорозі', ROAD_CLOSED: 'Перекриття дороги', JAM: 'Затор' };
       for (const alert of list || []) {
         const lat = Number(alert.locationY), lon = Number(alert.locationX);
         if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
         const kind = String(alert.type || '').toUpperCase();
         const sub = String(alert.subType || '').toUpperCase();
-        let icon = '⚠️';
-        if (kind === 'POLICE' || sub.includes('POLICE')) icon = '🚓';
-        else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) icon = '🚗';
-        else if (sub.includes('ANIMAL')) icon = '🐾';
-        else if (sub.includes('WEATHER') || sub.includes('FOG') || sub.includes('RAIN') || sub.includes('SNOW')) icon = '🌧️';
-        else if (sub.includes('CLOSED') || sub.includes('CLOSURE')) icon = '⛔';
-        else if (sub.includes('POT_HOLE')) icon = '🕳️';
-        else if (kind === 'JAM') icon = '🚗';
+        let icon = '⚠️', tone = '#facc15';
+        if (kind === 'POLICE' || sub.includes('POLICE')) { icon = '🚓'; tone = '#facc15'; }
+        else if (kind === 'CAMERA' || sub.includes('CAMERA')) { icon = '📸'; tone = '#facc15'; }
+        else if (kind === 'ACCIDENT' || sub.includes('ACCIDENT')) { icon = '🚗💥'; tone = '#f8fafc'; }
+        else if (sub.includes('ANIMAL') || sub.includes('ROAD_KILL')) { icon = '🐾'; tone = '#facc15'; }
+        else if (sub.includes('CONSTRUCTION')) { icon = '🚧'; tone = '#fbbf24'; }
+        else if (sub.includes('CLOSED') || sub.includes('CLOSURE') || kind === 'ROAD_CLOSED') { icon = '🚧'; tone = '#fb923c'; }
+        else if (sub.includes('POT_HOLE')) { icon = '🕳️'; tone = '#facc15'; }
+        else if (sub.includes('CAR_STOPPED')) { icon = '🚘'; tone = '#facc15'; }
+        else if (sub.includes('WEATHER') || sub.includes('FOG') || sub.includes('RAIN') || sub.includes('SNOW') || sub.includes('HAIL')) {
+          icon = sub.includes('SNOW') ? '🌨️' : sub.includes('HAIL') ? '🌧️' : sub.includes('FOG') ? '🌫️' : '🌧️';
+          tone = '#facc15';
+        } else if (kind === 'JAM') { icon = '🚗'; tone = '#fb923c'; }
+        const label = subtypeLabels[sub] || typeLabels[kind] || 'Дорожна подія';
         const e = document.createElement('button');
         e.type = 'button'; e.className = 'mv-alert'; e.textContent = icon;
-        e.title = [alert.street, alert.reportDescription || alert.subType || alert.type].filter(Boolean).join(' · ');
+        e.style.backgroundColor = tone;
+        e.title = [alert.street, label].filter(Boolean).join(' · ');
+        e.setAttribute('aria-label', e.title);
         if (onTap) e.addEventListener('click', ev => { ev.stopPropagation(); onTap(alert); });
         this.markers.alerts.push(new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat(ll([lat, lon])).addTo(this.map));
       }
     },
-
     setView(p, z) { this.map.jumpTo({ center: ll(p), zoom: z }); },
 
     fit(pts, padding) {
